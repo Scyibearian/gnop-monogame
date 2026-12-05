@@ -1,5 +1,6 @@
 using System;
 using Microsoft.Xna.Framework;
+using Microsoft.Xna.Framework.Audio;
 using Microsoft.Xna.Framework.Graphics;
 using Microsoft.Xna.Framework.Input;
 
@@ -14,6 +15,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
     private Texture2D _batTexture;
     private Texture2D _ballTexture;
     private SpriteFont _scoreFont;
+    private SoundEffect _hitSound;
     private Vector2 _leftBat;
     private Vector2 _rightBat;
     private Vector2 _ballPosition;
@@ -43,6 +45,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
         _batTexture = Content.Load<Texture2D>("bat");
         _ballTexture = Content.Load<Texture2D>("ball");
         _scoreFont = Content.Load<SpriteFont>("Fonts/Score");
+        _hitSound = Content.Load<SoundEffect>("hit");
 
         // Put the bats at the left and right edges, in the middle of the screen.
         Rectangle screen = GraphicsDevice.Viewport.Bounds;
@@ -82,6 +85,7 @@ public class Game1 : Microsoft.Xna.Framework.Game
             (_ballPosition.Y > screen.Height - _ballTexture.Height && _ballVelocity.Y > 0))
         {
             _ballVelocity.Y = -_ballVelocity.Y;
+            _hitSound.Play(0.5f, -0.5f, 0f); // Half volume, lower pitch.
         }
 
         // Bounce the ball off a bat.
@@ -122,8 +126,8 @@ public class Game1 : Microsoft.Xna.Framework.Game
             _spriteBatch.Draw(_ballTexture, new Rectangle(middle - 4, y, 8, 8), Color.White * 0.2f);
         }
 
-        _spriteBatch.Draw(_batTexture, _leftBat, Color.White);
-        _spriteBatch.Draw(_batTexture, _rightBat, Color.White);
+        _spriteBatch.Draw(_batTexture, _leftBat, Color.MonoGameOrange);
+        _spriteBatch.Draw(_batTexture, _rightBat, Color.MonoGameOrange);
         _spriteBatch.Draw(_ballTexture, _ballPosition, Color.White);
 
         // Draw the score in the middle, at the top of the screen.
@@ -167,6 +171,9 @@ public class Game1 : Microsoft.Xna.Framework.Game
         float verticalSpeed = (Random.Shared.NextSingle() - 0.5f) * BallSpeed;
         _ballVelocity = new Vector2(direction * BallSpeed, verticalSpeed);
 
+        // Play the sound one octave lower for each serve.
+        _hitSound.Play(1f, -1f, 0f);
+
     }
 
     // Returns the rectangle that a texture covers at a position.
@@ -184,6 +191,8 @@ public class Game1 : Microsoft.Xna.Framework.Game
         float ballCenter = _ballPosition.Y + _ballTexture.Height / 2f;
         float batCenter = bat.Y + _batTexture.Height / 2f;
         _ballVelocity.Y = (ballCenter - batCenter) * 6f;
+
+        _hitSound.Play();
     }
 
 }
