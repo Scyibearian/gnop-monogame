@@ -192,7 +192,10 @@ public class Game1 : Microsoft.Xna.Framework.Game
         float batCenter = bat.Y + _batTexture.Height / 2f;
         _ballVelocity.Y = (ballCenter - batCenter) * 6f;
 
-        _hitSound.Play();
+        if (bat.X < GraphicsDevice.Viewport.Width / 2)
+            _hitSound.Play(1f, 0.0f, -1f); // Full volume, normal pitch, left pan.
+        else
+            _hitSound.Play(1f, 0.0f, 1f); // Full volume, normal pitch, right pan.
     }
 
 }
